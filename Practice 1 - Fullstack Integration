@@ -1,0 +1,104 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+function ProductList() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:5000/api/products")
+      .then((response) => {
+        setProducts(response.data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError("Error fetching products!");
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <p style={{ color: "white" }}>Loading products...</p>;
+  if (error) return <p style={{ color: "red" }}>{error}</p>;
+
+  return (
+    <div
+      style={{
+        backgroundColor: "#1e1e1e",
+        minHeight: "100vh",
+        padding: "30px",
+        color: "white",
+        textAlign: "center",
+      }}
+    >
+      <h2 style={{ marginBottom: "30px" }}>Product List</h2>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          flexWrap: "wrap",
+          gap: "20px",
+        }}
+      >
+        {products.map((product) => (
+          <div
+            key={product.id}
+            style={{
+              backgroundColor: "#2c2c2c",
+              border: "1px solid gray",
+              borderRadius: "10px",
+              width: "220px",
+              padding: "20px",
+              boxShadow: "0px 0px 10px rgba(0,0,0,0.3)",
+            }}
+          >
+            <h3 style={{ marginBottom: "10px" }}>{product.name}</h3>
+            <p style={{ marginBottom: "20px" }}>Price: ${product.price}</p>
+            <button
+              style={{
+                backgroundColor: "#007bff",
+                color: "white",
+                border: "none",
+                padding: "10px 20px",
+                borderRadius: "5px",
+                cursor: "pointer",
+              }}
+            >
+              Buy Now
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default ProductList;
+
+
+
+
+
+const express = require("express");
+const cors = require("cors");
+const app = express();
+const PORT = 5000;
+
+app.use(cors());
+app.use(express.json());
+
+const products = [
+  { id: 1, name: "Laptop", price: 1200 },
+  { id: 2, name: "Mouse", price: 25 },
+  { id: 3, name: "Keyboard", price: 45 },
+];
+
+app.get("/api/products", (req, res) => {
+  res.json(products);
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});
+
